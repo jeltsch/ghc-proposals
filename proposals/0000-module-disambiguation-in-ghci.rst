@@ -7,7 +7,7 @@ Module Disambiguation in GHCi
 .. ticket-url:: […]
 .. implemented:: […]
 .. highlight:: haskell
-.. header:: This proposal is `discussed at this pull request <https://github.com/ghc-proposals/ghc-proposals/pull/n-n>`_.
+.. header:: This proposal is discussed at `pull request #N.N. <https://github.com/ghc-proposals/ghc-proposals/pull/n-n>`_.
 .. sectnum::
 .. contents::
 
@@ -54,9 +54,11 @@ name is ambiguous.
 
 To solve this problem, users should be allowed to amend module names in
 GHCi commands with disambiguating information. A straightforward
-approach would be to permit the notation ``⟨Module⟩:⟨Unit_ID⟩`` in place
-of ``⟨Module⟩``, a notation that GHCi already uses in output, as can be
-seen from the above error message.
+approach would be to permit the notation ``⟨Module_name⟩:⟨Unit_ID⟩`` in
+place of ``⟨Module_name⟩``, a notation that GHCi already uses in output,
+as can be seen from the above error message. Since unit IDs can be long
+and may contain human-unfriendly information like hashes, more
+convenient disambiguating information should be supported as well.
 
 
 Proposed Change Specification

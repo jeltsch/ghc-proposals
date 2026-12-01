@@ -54,8 +54,8 @@ name is ambiguous.
 
 To solve this problem, users should be allowed to amend module names in
 GHCi commands with disambiguating information. A straightforward
-approach would be to permit the notation ``⟨Module_name⟩:⟨Unit_ID⟩`` in
-place of ``⟨Module_name⟩``, a notation that GHCi already uses in output,
+approach would be to permit the notation ``⟨module_name⟩:⟨unit_ID⟩`` in
+place of ``⟨module_name⟩``, a notation that GHCi already uses in output,
 as can be seen from the above error message. Since unit IDs can be long
 and may contain human-unfriendly information like hashes, more
 convenient disambiguating information should be supported as well.

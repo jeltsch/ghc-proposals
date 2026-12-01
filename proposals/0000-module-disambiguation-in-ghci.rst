@@ -49,7 +49,7 @@ task is to import one of them, ``import`` declarations using the
 approach is of no help in situations like the above one, where the
 modules in question come from different components of the *same*
 package. It also fails when a command other than ``:module`` is to be
-used. In these cases, GHCi provides no way to specify a module whose
+used. In these cases, GHCi provides no way to reference a module whose
 name is ambiguous.
 
 To solve this problem, users should be allowed to amend module names in

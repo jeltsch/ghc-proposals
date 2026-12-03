@@ -64,55 +64,83 @@ convenient disambiguating information should be supported as well.
 Proposed Change Specification
 -----------------------------
 
-[Specify the change in precise, comprehensive yet concise language.
-Avoid words like "should" or "could". Strive for a complete definition.
-Your specification may include,
+We propose to allow to (optionally) amend any module name in a GHCi
+command with information about the desired unit to disambiguate. We want
+two options:
 
-* BNF grammar and semantics of any new syntactic constructs (Use the
-  `Haskell 2010 Report
-  <https://www.haskell.org/onlinereport/haskell2010/>`_ or GHC's
-  ``alex``\- or ``happy``\-formatted files for the `lexer
-  <https://gitlab.haskell.org/ghc/ghc/-/blob/master/compiler/GHC/Parser/Lexer.x>`_
-  or `parser
-  <https://gitlab.haskell.org/ghc/ghc/-/blob/master/compiler/GHC/Parser.y>`_
-  for a good starting point.)
-* the types and semantics of any new library interfaces
-* how the proposed change interacts with existing language or compiler
-  features, in case that is otherwise ambiguous
+Unit ID
+    This is a GHC thing and always fully specifies the unit. The
+    downside is that it is typically long and often not human friendly;
+    in particular, it typically contains unit hashes for external units.
+    The annotations of ``Main`` in the error message shown in the
+    previous section are examples of unit IDs.
 
-Think about how your proposed design accords with our `language design
-principles <../principles.rst#2Language-design-principles>`_, and
-articulate that alignment explicitly wherever possible.
+Unit specifier
+    This is a new concept, which we propose to add support for. A unit
+    specifier [no, the specifier can be a prefix of what we describe
+    here] denotes a list of information about the unit in question, like
+    its package name or the component within a package. While the
+    complete list is intended to specify the unit fully, a user may also
+    use any non-empty prefix of this list to specify the unit if it is
+    uniquely determined by that. There can be an arbitrary number of
+    unit specifiers per unit, which includes the possibility of having
+    none of them. [maybe use terms “unit specifier” and “full unit
+    specifier”] [use the term “fields”; it’s used in the grammar]
 
-Strive for *precision*. The ideal specification is described as a
-modification of the `Haskell 2010 report
-<https://www.haskell.org/definition/haskell2010.pdf>`_. Where that is
-not possible (e.g. because the specification relates to a feature that
-is not in the Haskell 2010 report), try to adhere its style and level of
-detail. Think about corner cases. Write down general rules and
-invariants.
+|  *module_reference*
+|    ⟶ *module_name*\ [``:``\ *unit_reference*\ ]
+|  *unit_reference*
+|    ⟶ *unit_ID*  |  *unit_specifier*
+|  *unit_specifier*
+|    ⟶ *unit_specifier_field*\ (``:``\ *unit_specifier_field*\ )\*
+|  *unit_specifier_field*
+|    ⟶ ⟨a sequence of printable, non-whitespace characters⟩
 
-Note, however, that this section should focus on a precise
-*specification*; it need not (and should not) devote space to
-*implementation* details -- the "Implementation Plan" section can be
-used for that.
+[also here confused terminology] To make use of unit specifiers, GHCi
+must be told what unit specifiers can be used for what unit. This is
+done via arguments of the `ghci` invocation. When Cabal invokes GHCi, it
+provides the following two specifiers:
 
-The specification can, and almost always should, be illustrated with
-*examples* that illustrate corner cases. But it is not sufficient to
-give a couple of examples and regard that as the specification! The
-examples should illustrate and elucidate a clearly-articulated
-specification that covers the general case.]
+* *package_name*\ ``:``\ *component_type*\ ``:``\ *component_name*
+
+* *package_name*\ ``-``\ *version*\ ``:``\ *component_type*\ ``:``\ *component_name*
+
+Note that this is entirely “Cabal’s choice”. From the point of GHC, it
+is completely irrelevant [agnostic] what the unit specifiers constitute.
+This is to maintain a clear separation between package management
+(Cabal) and compilation (GHC) by preventing GHC having to deal with
+Cabal concepts.
+
+Version not as separate field means that hyphen is used between package
+name and version and that version can be left out without dropping also
+the component type and component name.
+
+Cabal-set unit specifiers subsume all the following common specification
+thingies:
+
+=======================================   =================================   ============================
+Unit specification form                   Usable for ``-package`` arguments   Usable for ``cabal`` targets
+=======================================   =================================   ============================
+*package_name*                            ✓                                   ✓
+*package_name*\ ``-``\ *version*          ✓                                   ✗
+*package_name*\ ``:``\ *component_type*   ✗                                   ✓
+=======================================   =================================   ============================
 
 
 Examples
 --------
 
-[This section illustrates the specification through the use of examples
-of the language change proposed. It is best to exemplify each point made
-in the specification, though perhaps one example can cover several
-points. Contrived examples are OK here. If the Motivation section
-describes something that is hard to do without this proposal, this is a
-good place to show how easy that thing is to do with the proposal.]
+[It is best to exemplify each point made in the specification, though
+perhaps one example can cover several points.]
+
+[choose preferably things that would be impossible to achieve without
+this proposal]
+
+[GHCi command invokations]
+
+    [unit IDs]
+
+    [unit specifiers; also selectively including and excluding versions]
 
 
 Effect and Interactions
@@ -124,6 +152,8 @@ Explain how.
 Also, discuss possibly contentious interactions with existing language
 or compiler features. Complete this section with potential interactions
 raised during the PR discussion.]
+
+[needs changes to Cabal (the second step)]
 
 
 Costs and Drawbacks
@@ -176,6 +206,8 @@ change.]
 Alternatives
 ------------
 
+[mention Cabal syntax (and say why it would not be sufficient)]
+
 [List alternative designs to your proposed change. Both existing
 workarounds, or alternative choices for the changes. Explain the reasons
 for choosing the proposed change over these alternative:
@@ -204,6 +236,9 @@ Implementation Plan
 
 [(Optional) If accepted who will implement the change? Which other
 resources and prerequisites are required for implementation?]
+
+[perhaps two steps: (1) syntax that uses unit IDs; (2) syntax that uses
+unit specifiers]
 
 
 Endorsements
